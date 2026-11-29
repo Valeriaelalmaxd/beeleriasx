@@ -89,6 +89,7 @@ footer{text-align:center;padding:14px;color:var(--link);background:var(--panel);
 .cl{left:0;justify-content:flex-start}.cr{right:0;justify-content:flex-end}
 .cb span{background:rgba(0,0,0,.5);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;line-height:1;padding-bottom:5px}
 .cb:hover span,.cb:focus-visible span{background:#f807ac}
+.spf iframe{display:block;width:100%;height:560px;border:0;border-radius:14px;box-shadow:0 0 0 3px var(--pink),0 0 18px var(--ring);margin-bottom:12px}
 .cn{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-size:15px;padding:1px 12px;border-radius:12px;pointer-events:none}
 </style>
 </head>
@@ -109,7 +110,7 @@ footer{text-align:center;padding:14px;color:var(--link);background:var(--panel);
   <section>
     <div class="view" id="diario"><p class="vh">Mi diario</p><p class="sub">Fotos y pensamientos del día a día</p><div id="posts"></div></div>
     <div class="view" id="videos" hidden><p class="vh">Mis videos</p><p class="sub">Videoclips y momentos en video</p><div id="lv"></div></div>
-    <div class="view" id="canciones" hidden><p class="vh">Top 10 canciones de la semana</p><p class="sub" id="w1"></p><ol class="top" id="l1"></ol></div>
+    <div class="view" id="canciones" hidden><p class="vh">Mis canciones del momento</p><p class="sub" id="w1"></p><div class="spf" id="spf"></div><ol class="top" id="l1"></ol></div>
     <div class="view" id="albumes" hidden><p class="vh">Top 10 álbumes del mes</p><p class="sub" id="w2"></p><ol class="top" id="l2"></ol></div>
     <div class="view" id="peliculas" hidden><p class="vh">Películas que deberías ver</p><p class="sub">Mis recomendaciones ♥</p><div class="cards" id="l3"></div></div>
     <div class="view" id="medicina" hidden><p class="vh">Sobreviviendo en medicina</p><p class="sub">Trucos, desahogos y apuntes para no rendirse</p><div class="cards" id="l4"></div></div>
@@ -141,6 +142,8 @@ var DIARIO=[
 {d:"Sábado, 7 de noviembre de 2026",t:"Un día tranquilo, por fin",s:"cositas del día",img:"",g:["","",""],x:"Hoy no tuve que correr a ninguna parte. Desayuné con calma, salí a caminar y escribí un rato.\nEste es el espacio para contar tu día con tus propias palabras."},
 {d:"Jueves, 5 de noviembre de 2026",t:"Mi rincón de estudio",img:"",x:"Cambié la lámpara de lugar y todo se siente distinto. Pon aquí una foto de tu escritorio y cuenta qué te ayuda a concentrarte."},
 {d:"Lunes, 2 de noviembre de 2026",t:"Lo que me dejó esta semana",img:"",x:"Escribe aquí lo que aprendiste, lo que te dio risa y lo que quieres recordar."}];
+/* Spotify: ID de tu playlist pública (lo que va después de /playlist/ en el link). Si lo dejas vacío, se muestra la lista CANCIONES de abajo. */
+var SPOTIFY_PLAYLIST="3QXTWBR4Cjud0W2ERLvQrX",SPOTIFY_NOMBRE="the corner of my light (V)🪷💗";
 var SEMANA="Semana del 2 al 8 de noviembre de 2026",MES="Noviembre de 2026";
 var CANCIONES=[["Malibu","Hole",PORTADA],["Birds Don’t Sing","TV Girl",PORTADA2],["expectations","Olivia Rodrigo ft. Chappell Roan",PORTADA3],["Tu canción #4","Artista"],["Tu canción #5","Artista"],["Tu canción #6","Artista"],["Tu canción #7","Artista"],["Tu canción #8","Artista"],["Tu canción #9","Artista"],["Tu canción #10","Artista"]];
 var ALBUMES=[["Tu álbum #1","Artista"],["Tu álbum #2","Artista"],["Tu álbum #3","Artista"],["Tu álbum #4","Artista"],["Tu álbum #5","Artista"],["Tu álbum #6","Artista"],["Tu álbum #7","Artista"],["Tu álbum #8","Artista"],["Tu álbum #9","Artista"],["Tu álbum #10","Artista"]];
@@ -175,8 +178,8 @@ function diario(){var box=document.getElementById("posts");box.innerHTML="";
  document.getElementById("feed").innerHTML=DIARIO.map(function(p){return"<div><i></i><span><b>"+h(p.t)+"</b><small>"+h(p.d)+"</small></span></div>"}).join("")}
 function lista(id,D){document.getElementById(id).innerHTML=D.map(function(r){return"<li>"+(r[2]?"<img class='cv' src='"+r[2]+"' alt=''>":"")+"<div><b>"+h(r[0])+"</b><small>"+h(r[1])+"</small></div></li>"}).join("")}
 function tarjetas(id,D,pie){document.getElementById(id).innerHTML=D.map(function(r){return"<article class='post'><h3>"+h(r[0])+"</h3><p>"+h(pie?r[2]:r[1])+"</p>"+(pie?"<p class='foot'>"+h(r[1])+"</p>":"")+"</article>"}).join("")}
-document.getElementById("w1").textContent=SEMANA;document.getElementById("w2").textContent=MES;
-lista("l1",CANCIONES);lista("l2",ALBUMES);tarjetas("l3",PELIS,true);tarjetas("l4",MEDICINA,false);diario();document.getElementById("lv").innerHTML=VIDEOS.map(function(v){return"<article class='post'><p class='date'>"+h(v.d)+"</p><h3>"+h(v.t)+"</h3><video controls preload='metadata' playsinline onplay='au.pause()' src='"+h(v.s)+"'></video></article>"}).join("");
+document.getElementById("w1").textContent=SPOTIFY_PLAYLIST?"♥ "+SPOTIFY_NOMBRE+" · directo desde mi Spotify":SEMANA;document.getElementById("w2").textContent=MES;
+if(SPOTIFY_PLAYLIST){document.getElementById("spf").innerHTML="<iframe src='https://open.spotify.com/embed/playlist/"+encodeURIComponent(SPOTIFY_PLAYLIST)+"?utm_source=generator' title='Playlist de Spotify: "+h(SPOTIFY_NOMBRE)+"' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' loading='lazy'></iframe>";document.getElementById("l1").hidden=true}else lista("l1",CANCIONES);lista("l2",ALBUMES);tarjetas("l3",PELIS,true);tarjetas("l4",MEDICINA,false);diario();document.getElementById("lv").innerHTML=VIDEOS.map(function(v){return"<article class='post'><p class='date'>"+h(v.d)+"</p><h3>"+h(v.t)+"</h3><video controls preload='metadata' playsinline onplay='au.pause()' src='"+h(v.s)+"'></video></article>"}).join("");
 document.getElementById("q").oninput=function(){qs=this.value.trim().toLowerCase();if(location.hash!="#diario")location.hash="diario";diario()};
 window.addEventListener("hashchange",ruta);ruta();
 /* Reproductor */
